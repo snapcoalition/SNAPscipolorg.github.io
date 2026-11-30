@@ -62,7 +62,14 @@ module Jekyll
     def liquify(input)
       return input if input.nil?
 
-      Liquid::Template.parse(input.to_s).render!(@context)
+      text = input.to_s
+      # Fast path: text with no Liquid tag or output markup renders to itself.
+      # Each response is liquified several times per build (every state-page view,
+      # responses.json, its candidate page), so skipping the parse for the plain
+      # text that makes up nearly all responses is a large share of build time.
+      return text unless text.include?("{{") || text.include?("{%")
+
+      Liquid::Template.parse(text).render!(@context)
     rescue Liquid::Error => e
       raise Liquid::Error, "liquify failed to render data-file text (#{e.message}): #{input.to_s.strip[0, 120]}"
     end
