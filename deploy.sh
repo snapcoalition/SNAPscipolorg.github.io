@@ -21,5 +21,12 @@ if ! bundle check; then
   bundle install
 fi
 
+# Layer local-only overrides (see _config_dev.yml) on the main config so rebuilds
+# are faster. Pass --full to build everything the deployed site includes.
+config="_config.yml,_config_dev.yml"
+if [[ "${1:-}" == "--full" ]]; then
+  config="_config.yml"
+fi
+
 # Serve locally; this does not publish the site.
-exec bundle exec jekyll serve --host 127.0.0.1
+exec bundle exec jekyll serve --host 127.0.0.1 --config "$config"

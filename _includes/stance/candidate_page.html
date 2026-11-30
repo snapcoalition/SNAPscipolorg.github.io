@@ -5,8 +5,8 @@
   _plugins/stance_candidate_pages.rb and reads their front matter:
 
     page.state                 — lowercase USPS code, keys into the _data hashes
-    page.candidate_first_name  — together these identify the candidate, matching
-    page.candidate_last_name     how the plugin grouped the response rows
+    page.candidate_rows        — every response row for this candidate, grouped
+                                 by the plugin, in YAML order
 
   Tags are not stored on responses — they come from the linked question, hence the
   scalar-or-list normalization repeated from candidate_card.html.
@@ -15,10 +15,9 @@
   .cand-card, .qa, .badge and .ballot-lookup-callout are all nested inside them in
   _sass/_stance.scss, so the markup renders unstyled without them.
 {%- endcomment -%}
-{%- assign rows = site.data.stance_responses[page.state] -%}
 {%- assign questions = site.data.stance_questions[page.state] -%}
 {%- assign state_page = site.initiatives | where: "state", page.state | first -%}
-{%- assign items = rows | where_exp: "r", "r.candidate_first_name == page.candidate_first_name and r.candidate_last_name == page.candidate_last_name" -%}
+{%- assign items = page.candidate_rows -%}
 {%- comment -%}
   Every row for a candidate carries the same race / district / party / county_race
   (enforced by stance_tag_validator.rb), so the first is representative — the same

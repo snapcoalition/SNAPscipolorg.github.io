@@ -19,14 +19,10 @@ sitemap: false
       {%- assign rows = pair[1] -%}
       {%- assign state_page = site.initiatives | where: "state", state_code | first -%}
       {%- assign state_display = state_page.state_name -%}
-      {%- assign state_questions = site.data.stance_questions[state_code] -%}
+      {%- assign questions_by_ref = site.data.stance_views.states[state_code].questions_by_ref -%}
       {%- for r in rows -%}
-        {%- assign linked_question = state_questions | where: "id", r.question | first -%}
-        {%- if linked_question.tag.first -%}
-          {%- assign q_tags = linked_question.tag -%}
-        {%- else -%}
-          {%- assign q_tags = linked_question.tag | split: "|||NONE|||" -%}
-        {%- endif -%}
+        {%- comment -%} Precomputed by _plugins/stance_views.rb. {%- endcomment -%}
+        {%- assign q_tags = questions_by_ref[r.question].tags -%}
         {%- unless first -%},{%- endunless -%}
         {%- assign first = false -%}
         {%- comment -%}
