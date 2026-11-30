@@ -11,6 +11,7 @@
 # it already grouped (`page.candidate_rows`). All markup lives in
 # _includes/stance/candidate_page.html.
 require_relative "stance_liquid_filters"
+require_relative "stance_lite_build"
 
 module StanceCandidatePages
   # Pages are stored under site.pages, NOT the `initiatives` collection. Several
@@ -22,6 +23,9 @@ module StanceCandidatePages
     safe true
 
     def generate(site)
+      # Local-development builds can skip these pages; see stance_lite_build.rb.
+      return if StanceLiteBuild.enabled?(site)
+
       responses = site.data["stance_responses"] || {}
 
       responses.each do |state, rows|

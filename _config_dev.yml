@@ -1,0 +1,9 @@
+# Local development overrides, layered on top of _config.yml by deploy.sh.
+# The GitHub Actions builds never load this file, so it cannot affect the
+# deployed site.
+
+# Skip the generated Stance on Science candidate pages and the responses.json
+# search feed, about half the site's rendered output (see
+# _plugins/stance_lite_build.rb). Locally, candidate-name links 404 and the
+# Stance search page has no data. Run `bash deploy.sh --full` to build them.
+stance_lite_build: true

@@ -30,6 +30,11 @@ The script selects Ruby 3.4.1, installs missing locked gems, and serves the site
 `http://127.0.0.1:4000`. It does not load your shell configuration or publish the
 site. Press Ctrl+C to stop the server.
 
+To keep rebuilds fast, the script also loads `_config_dev.yml`, which skips the
+generated Stance on Science candidate pages and the `responses.json` search feed.
+Locally, candidate-name links 404 and the Stance search page has no data. To build
+everything the deployed site includes, run `./deploy.sh --full`.
+
 ### Adding a team member
 
 1. Create a new item in `_data/members.yml`. Note that we list team members alphabetically by first name, and for `instagram`, `twitter`, and `linkedin`, only the handle is necessary.
