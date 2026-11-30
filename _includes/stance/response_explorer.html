@@ -18,7 +18,9 @@
                       candidate" note shown above the responses.
 
   Reads page.state to load this state's responses + questions, so the host page
-  does not need to pass them in.
+  does not need to pass them in. Tag lookups and candidate/topic groupings come
+  precomputed from site.data.stance_views (_plugins/stance_views.rb) rather than
+  being rebuilt here in Liquid, which was the slowest part of the site build.
 {%- endcomment -%}
 {%- assign responses = site.data.stance_responses[page.state] | default: empty -%}
 {%- assign questions = site.data.stance_questions[page.state] | default: empty -%}
@@ -42,17 +44,8 @@
 
     {%- comment -%} Filter vocabulary present in this state's responses. {%- endcomment -%}
     {%- assign filters = site.data.stance_filters -%}
-    {%- assign present_tags = "" | split: "|||NONE|||" -%}
-    {%- for r in responses -%}
-      {%- assign rq = questions | where: "id", r.question | first -%}
-      {%- if rq.tag.first -%}
-        {%- assign present_tags = present_tags | concat: rq.tag -%}
-      {%- elsif rq.tag -%}
-        {%- assign one_t = rq.tag | split: "|||NONE|||" -%}
-        {%- assign present_tags = present_tags | concat: one_t -%}
-      {%- endif -%}
-    {%- endfor -%}
-    {%- assign present_tags = present_tags | uniq -%}
+    {%- assign views = site.data.stance_views.states[page.state] -%}
+    {%- assign present_tags = views.present_tags -%}
     {%- assign present_races = responses | map: "race" | uniq -%}
     {%- assign present_districts = responses | map: "district" | sort_districts -%}
     {%- assign present_parties = responses | map: "party" | uniq -%}
@@ -165,13 +158,11 @@
         <div class="feed" id="feed-list" data-race-order="{{ ordered_races | join: '|' | escape }}">
           {%- assign card_index = 0 -%}
           {%- for race in ordered_races -%}
-            {%- assign in_race = responses | where: "race", race -%}
-            {%- assign cand_groups = in_race | group_by_exp: "r", "r.candidate_last_name | append: '|||' | append: r.candidate_first_name | append: '|||' | append: r.district | append: '|||' | append: r.party | append: '|||' | append: r.county_race" -%}
-            {%- assign sorted_cands = cand_groups | sort: "name" -%}
+            {%- assign sorted_cands = views.candidate_groups[race] | sort: "name" -%}
             {%- for cg in sorted_cands -%}
               {%- assign card_index = card_index | plus: 1 -%}
               {%- assign cand = cg.items | first -%}
-              {% include stance/candidate_card.html cand=cand items=cg.items questions=questions id=card_index %}
+              {% include stance/candidate_card.html cand=cand items=cg.items answers=cg.answers questions=questions id=card_index %}
             {%- endfor -%}
           {%- endfor -%}
         </div>
@@ -187,20 +178,10 @@
 
       <section data-topic-hub>
         <div class="stance-topic-grid">
-          {%- for tag in filters.tags -%}
-            {%- assign matching = "" | split: "" -%}
-            {%- for r in responses -%}
-              {%- assign lq = questions | where: "id", r.question | first -%}
-              {%- if lq.tag.first -%}
-                {%- assign tl = lq.tag -%}
-              {%- else -%}
-                {%- assign tl = lq.tag | split: "|||NONE|||" -%}
-              {%- endif -%}
-              {%- if tl contains tag -%}
-                {%- assign matching = matching | push: r -%}
-              {%- endif -%}
-            {%- endfor -%}
-            {%- if matching.size > 0 -%}
+          {%- comment -%} views.topics holds only tags with at least one response. {%- endcomment -%}
+          {%- for topic in views.topics -%}
+            {%- assign tag = topic.tag -%}
+            {%- assign matching = topic.responses -%}
               <button type="button" class="stance-topic-tile" data-topic="{{ tag | escape }}">
                 <span class="stance-topic-tile__name">{{ tag }}</span>
                 <span class="stance-topic-tile__meta">
@@ -208,7 +189,6 @@
                   <span class="stance-topic-tile__count">{{ matching.size }}</span>
                 </span>
               </button>
-            {%- endif -%}
           {%- endfor -%}
         </div>
 
@@ -216,20 +196,9 @@
           <em>Select a topic above to see the candidate responses.</em>
         </p>
 
-        {%- for tag in filters.tags -%}
-          {%- assign matching = "" | split: "" -%}
-          {%- for r in responses -%}
-            {%- assign lq = questions | where: "id", r.question | first -%}
-            {%- if lq.tag.first -%}
-              {%- assign tl = lq.tag -%}
-            {%- else -%}
-              {%- assign tl = lq.tag | split: "|||NONE|||" -%}
-            {%- endif -%}
-            {%- if tl contains tag -%}
-              {%- assign matching = matching | push: r -%}
-            {%- endif -%}
-          {%- endfor -%}
-          {%- if matching.size > 0 -%}
+        {%- for topic in views.topics -%}
+          {%- assign tag = topic.tag -%}
+          {%- assign matching = topic.responses -%}
             {%- assign races_present = matching | map: "race" | uniq -%}
             <div class="stance-topic-panel" data-topic-panel="{{ tag | escape }}" hidden>
               <div class="stance-topic-panel__head">
@@ -257,7 +226,6 @@
                 {%- endfor -%}
               </div>
             </div>
-          {%- endif -%}
         {%- endfor -%}
       </section>
     </div><!-- /[data-view-panel="topic"] -->
@@ -273,9 +241,7 @@
       {%- assign comparable_races = "" | split: "" -%}
       {%- for race in filters.races -%}
         {%- if present_races contains race -%}
-          {%- assign in_race = responses | where: "race", race -%}
-          {%- assign cand_groups = in_race | group_by_exp: "r", "r.candidate_last_name | append: '|||' | append: r.candidate_first_name | append: '|||' | append: r.district | append: '|||' | append: r.county_race" -%}
-          {%- assign cand_count = cand_groups | size -%}
+          {%- assign cand_count = views.compare_groups[race] | size -%}
           {%- if cand_count >= 2 -%}
             {%- assign comparable_races = comparable_races | push: race -%}
           {%- endif -%}
@@ -308,11 +274,10 @@
         </div>
 
         {%- for race in comparable_races -%}
-          {%- assign in_race = responses | where: "race", race -%}
-          {%- assign cand_groups = in_race | group_by_exp: "r", "r.candidate_last_name | append: '|||' | append: r.candidate_first_name | append: '|||' | append: r.district | append: '|||' | append: r.county_race" -%}
-          {%- assign sorted_cands = cand_groups | sort: "name" -%}
+          {%- assign sorted_cands = views.compare_groups[race] | sort: "name" -%}
           <div class="stance-compare" data-compare-table="{{ race | escape }}"{% unless forloop.first %} hidden{% endunless %}>
             {%- for q in questions -%}
+              {%- assign q_index = forloop.index0 -%}
               {%- if q.tag.first -%}
                 {%- assign q_tag_list = q.tag -%}
               {%- else -%}
@@ -328,7 +293,7 @@
                 <div class="stance-compare-grid">
                   {%- for cg in sorted_cands -%}
                     {%- assign cand = cg.items | first -%}
-                    {%- assign resp = cg.items | where: "question", q.id | first -%}
+                    {%- assign resp = cg.answers[q_index] -%}
                     <article class="stance-compare-card" data-primary-candidate="{{ cand.primary_candidate | default: false }}" data-did-not-respond="{{ cand.did_not_respond | default: false }}">
                       <header class="stance-compare-card__head">
                         {%- assign compare_name = cand.candidate_first_name | append: " " | append: cand.candidate_last_name -%}

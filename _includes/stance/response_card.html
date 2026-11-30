@@ -12,13 +12,11 @@
 {%- endcomment -%}
 {%- assign r = include.r -%}
 {%- assign district_attr = r.district | default: "" -%}
-{%- assign state_questions = site.data.stance_questions[r.state] -%}
-{%- assign linked_question = state_questions | where: "id", r.question | first -%}
-{%- if linked_question.tag.first -%}
-  {%- assign tag_list = linked_question.tag -%}
-{%- else -%}
-  {%- assign tag_list = linked_question.tag | split: "|||NONE|||" -%}
-{%- endif -%}
+{%- comment -%} The linked question, its Q number and its tags, precomputed by
+  _plugins/stance_views.rb. {%- endcomment -%}
+{%- assign question_ref = site.data.stance_views.states[r.state].questions_by_ref[r.question] -%}
+{%- assign linked_question = question_ref.question -%}
+{%- assign tag_list = question_ref.tags -%}
 {%- assign tag_attr = tag_list | join: "|" -%}
 <article class="stance-response-card"
          data-candidate="{{ r.candidate_last_name | downcase | escape }}"
@@ -66,10 +64,7 @@
   </header>
   <div class="stance-response-card__body">
     {%- if linked_question -%}
-      {%- assign q_num = 0 -%}
-      {%- for q in state_questions -%}
-        {%- if q.id == r.question -%}{%- assign q_num = forloop.index -%}{%- break -%}{%- endif -%}
-      {%- endfor -%}
+      {%- assign q_num = question_ref.number -%}
       <p class="stance-response-card__question"><span class="stance-response-card__qn">Q{{ q_num }}</span> {{ linked_question.question | markdownify | remove_first: "<p>" | remove: "</p>" | strip }}</p>
     {%- endif -%}
     {%- if r.did_not_respond -%}

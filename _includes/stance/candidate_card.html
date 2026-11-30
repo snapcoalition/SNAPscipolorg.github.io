@@ -8,6 +8,9 @@
                         district / party / county_race / date).
     include.items     — the array of all response entries for this candidate
                         (one entry per answered question).
+    include.answers   — for each entry of include.questions, in order, the
+                        candidate's response to it or nil (the `answers` of a
+                        group in site.data.stance_views; _plugins/stance_views.rb).
     include.questions — site.data.stance_questions[state] (the ordered
                         question list; drives Q-number + tag lookup).
     include.id        — unique DOM id suffix for this card (e.g. an index).
@@ -16,6 +19,7 @@
 {%- endcomment -%}
 {%- assign cand = include.cand -%}
 {%- assign items = include.items -%}
+{%- assign answers = include.answers -%}
 {%- assign questions = include.questions -%}
 {%- assign qtotal = questions | size -%}
 {%- assign answered = items | size -%}
@@ -83,7 +87,7 @@
     <div class="cand-card__none stance-no-response">This candidate did not respond to Stance on Science.</div>
   {%- else -%}
   {%- for q in questions -%}
-    {%- assign resp = items | where: "question", q.id | first -%}
+    {%- assign resp = answers[forloop.index0] -%}
     {%- if resp -%}
       {%- if q.tag.first -%}
         {%- assign q_tag_list = q.tag -%}
