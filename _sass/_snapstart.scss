@@ -81,3 +81,11 @@
     }
   }
 }
+
+// Application-window note under "Application Status". Bootstrap's
+// `.alert-info` is themed red site-wide, so this uses SNAP navy instead.
+.snapstart-status {
+  color: $snap-blue;
+  background-color: mix($snap-light-blue, #fff, 15%);
+  border-color: mix($snap-light-blue, #fff, 35%);
+}
