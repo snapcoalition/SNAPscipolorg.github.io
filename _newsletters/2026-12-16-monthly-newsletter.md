@@ -1,7 +1,7 @@
 ---
 layout: post
-title: "November 2026 Newsletter"
-date: 2026-11-17
+title: "December 2026 Newsletter"
+date: 2026-12-16
 collection: newsletters
 category: 
 ---
