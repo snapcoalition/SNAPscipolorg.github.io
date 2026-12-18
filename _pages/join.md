@@ -11,7 +11,7 @@ Whether you're part of an established science policy group or an individual advo
 
 <div class="alert alert-danger" style="color: var(--snap-blue);">
   <p class="mb-2"><i class="fa-solid fa-envelope" aria-hidden="true"></i> <strong><a href="https://docs.google.com/forms/d/e/1FAIpQLSclm6qDeLHbwRk4QPuZR34x77xx5dlKz3tHuHitBdWAiWe5vg/viewform?usp=header">JOIN OUR MAILING LIST</a></strong></p>
-  <p class="mb-0">You can also indicate on the mailing list sign-up whether you'd like to become an <strong>Organizing Member</strong>. The description and responsibilities of this role are below.</p>
+  <p class="mb-0">You can also indicate on the mailing list sign-up whether you’d like to become an <strong>organizing member</strong>. If you select yes, a SNAPper will contact you to join an orientation. Please read the description and responsibilities of this role below</p>
 </div>
 
 ## What does it mean to be an Organizing Member of SNAP?
